@@ -1,0 +1,31 @@
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    container_name: task-manager-backend
+    ports:
+      - "4000:4000"
+    # Loads secrets + Supabase DATABASE_URL + BETTER_AUTH_SECRET from backend/.env
+    env_file:
+      - ./backend/.env
+    environment:
+      # Address the backend advertises (used as better-auth baseURL)
+      BACKEND_URL: http://backend:4000
+      # Browser origin, used for better-auth trustedOrigins + CORS
+      FRONTEND_URL: http://localhost:3000
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    container_name: task-manager-frontend
+    ports:
+      - "3000:3000"
+    environment:
+      # Next.js rewrites proxy /api/* to the backend service
+      BACKEND_URL: http://backend:4000
+    depends_on:
+      - backend
+    restart: unless-stopped
